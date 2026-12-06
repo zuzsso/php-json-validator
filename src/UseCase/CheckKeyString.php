@@ -78,4 +78,7 @@ interface CheckKeyString
      * @throws ValueNotAStringException
      */
     public function emailFormat(string $key, array $payload, bool $required): self;
+
+    public function extractRequiredString(string $key, array $payload): string;
+    public function extractOptionalString(string $key, array $payload): ?string;
 }

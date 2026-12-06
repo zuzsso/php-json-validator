@@ -331,4 +331,46 @@ class KeyIntegerCheckerTest extends CustomTestCase
         $this->expectExceptionMessage($expectedExceptionMessage);
         $this->sut->equalsTo($key, $payload, $compareTo, $required);
     }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws InvalidIntegerValueException
+     */
+    public function testExtractRequiredInteger(): void
+    {
+        $actual = $this->sut->extractRequiredInteger('myKey', ['myKey' => 33]);
+
+        $this->assertEquals(33, $actual);
+    }
+
+    public static function extractOptionalIntegerDataProvider(): array
+    {
+        return [
+            ['myKey', ['myKey' => 33], 33],
+            ['myKey', ['myKey' => null], null],
+            ['myKey', [], null],
+        ];
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws InvalidIntegerValueException
+     */
+    #[DataProvider('extractOptionalIntegerDataProvider')]
+    public function testExtractOptionalInteger(
+        string $key,
+        array $payload,
+        ?int $expected,
+    ): void {
+        $actual = $this->sut->extractOptionalInteger($key, $payload);
+
+        if ($expected === null) {
+            $this->assertNull($actual);
+            return;
+        }
+
+        $this->assertEquals($expected, $actual);
+    }
 }

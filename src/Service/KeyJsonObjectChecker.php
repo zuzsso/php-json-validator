@@ -52,14 +52,40 @@ class KeyJsonObjectChecker implements CheckKeyJsonObject
         try {
             $this->checkKeyPresence->forbidden($key, $payload);
             return $this;
-        } catch (EntryForbiddenException $e) {
+        } catch (EntryForbiddenException) {
         }
 
         try {
             $this->required($key, $payload);
             return $this;
-        } catch (EntryEmptyException | EntryMissingException | InvalidJsonObjectValueExceptionStructure $e) {
+        } catch (
+        EntryEmptyException |
+        EntryMissingException |
+        InvalidJsonObjectValueExceptionStructure
+        ) {
             throw InvalidJsonObjectValueExceptionStructure::constructForOptionalValue($key);
         }
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     */
+    public function extractRequiredJsonObject(string $key, array $payload): array
+    {
+        $this->checkKeyPresence->required($key, $payload);
+        return $payload[$key];
+    }
+
+    /**
+     * @throws InvalidJsonObjectValueExceptionStructure
+     */
+    public function extractOptionalJsonObject(string $key, array $payload): ?array
+    {
+        $this->optional($key, $payload);
+
+        $value = $payload[$key] ?? null;
+
+        return $value ?? null;
     }
 }

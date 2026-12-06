@@ -150,4 +150,41 @@ class KeyBooleanCheckerTest extends CustomTestCase
         $this->sut->optional($key, $payload);
         $this->expectNotToPerformAssertions();
     }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws InvalidBoolValueException
+     */
+    public function testExtractRequiredBoolean(): void
+    {
+        $actual = $this->sut->extractRequiredBoolean('myKey', ['myKey' => true]);
+        $this->assertTrue($actual);
+    }
+
+
+    public static function extractOptionalBooleanDataProvider(): array
+    {
+        return [
+            ['myKey', ['myKey' => null], null],
+            ['myKey', [], null],
+            ['myKey', ['myKey' => true], true],
+            ['myKey', ['myKey' => false], false]
+        ];
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws InvalidBoolValueException
+     */
+    #[DataProvider('extractOptionalBooleanDataProvider')]
+    public function testExtractOptionalBoolean(
+        string $key,
+        array $payload,
+        ?bool $expected
+    ): void {
+        $actual = $this->sut->extractOptionalBoolean($key, $payload);
+        $this->assertSame($expected, $actual);
+    }
 }

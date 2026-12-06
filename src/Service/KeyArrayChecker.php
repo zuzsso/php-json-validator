@@ -61,7 +61,7 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
         try {
             $this->checkPropertyPresence->forbidden($key, $payload);
             return $this;
-        } catch (EntryForbiddenException $e) {
+        } catch (EntryForbiddenException) {
         }
 
         $value = $payload[$key];
@@ -77,9 +77,9 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
 
         try {
             $this->requiredKey($key, $payload);
-        } catch (EntryEmptyException | EntryMissingException $e) {
+        } catch (EntryEmptyException | EntryMissingException) {
             return $this;
-        } catch (RequiredArrayIsEmptyException $e) {
+        } catch (RequiredArrayIsEmptyException) {
             throw OptionalPropertyNotAnArrayException::constructForKey($key);
         }
 
@@ -96,7 +96,7 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -119,7 +119,7 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -141,7 +141,7 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -163,7 +163,7 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -173,7 +173,7 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
 
         try {
             $this->checkValueArray->arrayOfExactLength($value, $expectedLength);
-        } catch (ValueArrayNotExactLengthException $e) {
+        } catch (ValueArrayNotExactLengthException) {
             throw ValueArrayNotExactLengthException::constructForKeyArray($key, $expectedLength, count($value));
         }
         return $this;
@@ -192,7 +192,7 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -200,12 +200,35 @@ class KeyArrayChecker extends AbstractJsonChecker implements CheckKeyArray
 
         try {
             $this->checkValueArray->arrayOfLengthRange($payload[$key], $lengthRange);
-        } catch (ValueTooBigException $e) {
+        } catch (ValueTooBigException) {
             throw ValueTooBigException::constructForKeyArrayLength($key, $lengthRange->getMax(), count($payload[$key]));
-        } catch (ValueTooSmallException $e) {
+        } catch (ValueTooSmallException) {
             throw ValueTooSmallException::constructForKeyArray($key, $lengthRange->getMin(), count($payload[$key]));
         }
 
         return $this;
+    }
+
+    /**
+     * @throws OptionalPropertyNotAnArrayException
+     * @throws ValueNotAnArrayException
+     */
+    public function extractOptionalArray(string $key, array $payload): ?array
+    {
+        $this->optionalKey($key, $payload);
+        return $payload[$key] ?? null;
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws RequiredArrayIsEmptyException
+     * @throws ValueNotAnArrayException
+     */
+    public function extractRequiredArray(string $key, array $payload): array
+    {
+        $this->requiredKey($key, $payload);
+
+        return $payload[$key];
     }
 }

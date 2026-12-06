@@ -369,8 +369,49 @@ class KeyArrayCheckerTest extends CustomTestCase
         ?int $maxCount,
         $required
     ): void {
-        $lenghRange = new ArrayLengthRange($minCount, $maxCount);
-        $this->sut->keyArrayOfLengthRange($key, $payload, $lenghRange, $required);
+        $lengthRange = new ArrayLengthRange($minCount, $maxCount);
+        $this->sut->keyArrayOfLengthRange($key, $payload, $lengthRange, $required);
         $this->expectNotToPerformAssertions();
     }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws RequiredArrayIsEmptyException
+     * @throws ValueNotAnArrayException
+     */
+    public function testExtractRequiredArray(): void
+    {
+        $key = 'myKey';
+        $payload = ['myKey' => [1, 2, 3]];
+        $actual = $this->sut->extractRequiredArray($key, $payload);
+
+        $this->assertSame([1, 2, 3], $actual);
+    }
+
+
+    public static function extractOptionalArrayDataProvider(): array
+    {
+        return [
+            ['myKey', ['myKey' => [1, 2, 3]], [1, 2, 3]],
+            ['myKey', ['myKey' => null], null],
+            ['myKey', [], null]
+        ];
+    }
+
+    /**
+     * @throws OptionalPropertyNotAnArrayException
+     * @throws ValueNotAnArrayException
+     */
+    #[DataProvider('extractOptionalArrayDataProvider')]
+    public function testExtractOptionalArray(
+        string $key,
+        array $payload,
+        ?array $expected
+    ): void {
+        $actual = $this->sut->extractOptionalArray($key, $payload);
+
+        $this->assertSame($expected, $actual);
+    }
+
 }

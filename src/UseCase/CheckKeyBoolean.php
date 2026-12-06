@@ -23,4 +23,8 @@ interface CheckKeyBoolean
      * @throws EntryMissingException
      */
     public function optional(string $key, array $payload): self;
+
+    public function extractOptionalBoolean(string $key, array $payload): ?bool;
+
+    public function extractRequiredBoolean(string $key, array $payload): bool;
 }

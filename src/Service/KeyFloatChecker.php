@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace JsonValidator\Service;
 
+use JsonValidator\Exception\EntryEmptyException;
+use JsonValidator\Exception\EntryMissingException;
 use Throwable;
 use JsonValidator\Exception\EntryForbiddenException;
 use JsonValidator\Exception\OptionalPropertyNotAFloatException;
@@ -64,11 +66,11 @@ class KeyFloatChecker extends AbstractJsonChecker implements CheckKeyFloat
     {
         try {
             $this->checkPropertyPresence->forbidden($key, $payload);
-        } catch (EntryForbiddenException $e) {
+        } catch (EntryForbiddenException) {
             // Property exists, so make sure it is a float
             try {
                 $this->required($key, $payload);
-            } catch (Throwable $t) {
+            } catch (Throwable) {
                 throw OptionalPropertyNotAFloatException::constructForStandardMessage($key);
             }
         }
@@ -90,7 +92,7 @@ class KeyFloatChecker extends AbstractJsonChecker implements CheckKeyFloat
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -127,7 +129,7 @@ class KeyFloatChecker extends AbstractJsonChecker implements CheckKeyFloat
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -142,5 +144,31 @@ class KeyFloatChecker extends AbstractJsonChecker implements CheckKeyFloat
         }
 
         return $this;
+    }
+
+    /**
+     * @throws ValueNotAFloatException
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     */
+    public function extractRequiredFloat(string $key, array $payload): float
+    {
+        $this->required($key, $payload);
+
+        return (float)$payload[$key];
+    }
+
+    /**
+     * @throws OptionalPropertyNotAFloatException
+     */
+    public function extractOptionalFloat(string $key, array $payload): ?float
+    {
+        $this->optional($key, $payload);
+        $value = $payload[$key] ?? null;
+        if ($value === null) {
+            return null;
+        }
+
+        return (float)$value;
     }
 }

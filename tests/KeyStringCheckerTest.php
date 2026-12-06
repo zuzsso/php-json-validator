@@ -638,4 +638,60 @@ class KeyStringCheckerTest extends CustomTestCase
         $this->expectNotToPerformAssertions();
         $this->sut->emailFormat($key, $payload, $required);
     }
+
+    public static function extractRequiredStringDataProvider(): array
+    {
+        return [
+            ['myKey', ['myKey' => 'myValue'], 'myValue'],
+            ['myKey', ['myKey' => ' myValue'], 'myValue'],
+            ['myKey', ['myKey' => 'myValue '], 'myValue'],
+            ['myKey', ['myKey' => ' myValue '], 'myValue'],
+            ['myKey', ['myKey' => '       myValue     '], 'myValue'],
+        ];
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws ValueNotAStringException
+     */
+    #[DataProvider('extractRequiredStringDataProvider')]
+    public function testExtractRequiredString(
+        string $key,
+        array $payload,
+        string $expected
+    ): void {
+        $actual = $this->sut->extractRequiredString($key, $payload);
+
+        $this->assertEquals($expected, $actual);
+    }
+
+    public static function extractOptionalStringDataProvider(): array
+    {
+        return [
+            ['myKey', ['myKey' => 'myValue'], 'myValue'],
+            ['myKey', ['myKey' => null], null],
+            ['myKey', [], null],
+        ];
+    }
+
+    /**
+     * @throws OptionalPropertyNotAStringException
+     */
+    #[DataProvider('extractRequiredStringDataProvider')]
+    #[DataProvider('extractOptionalStringDataProvider')]
+    public function testExtractOptionalString(
+        string $key,
+        array $payload,
+        ?string $expected
+    ): void {
+        $actual = $this->sut->extractOptionalString($key, $payload);
+
+
+        if ($expected === null) {
+            $this->assertNull($actual);
+        }
+
+        $this->assertEquals($expected, $actual);
+    }
 }

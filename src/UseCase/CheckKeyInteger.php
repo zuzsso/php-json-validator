@@ -51,4 +51,7 @@ interface CheckKeyInteger
      * @throws EntryMissingException
      */
     public function equalsTo(string $key, array $payload, int $compareTo): self;
+
+    public function extractRequiredInteger(string $key, array $payload): int;
+    public function extractOptionalInteger(string $key, array $payload): ?int;
 }

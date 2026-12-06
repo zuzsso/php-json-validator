@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace JsonValidator\Service;
 
+use JsonValidator\Exception\EntryEmptyException;
 use JsonValidator\Exception\EntryForbiddenException;
+use JsonValidator\Exception\EntryMissingException;
 use JsonValidator\Exception\InvalidIntegerValueException;
 use JsonValidator\Exception\ValueNotEqualsToException;
 use JsonValidator\Exception\ValueTooBigException;
@@ -63,7 +65,7 @@ class KeyIntegerChecker extends AbstractJsonChecker implements CheckKeyInteger
         try {
             $this->checkPropertyPresence->forbidden($key, $payload);
             return $this;
-        } catch (EntryForbiddenException $e) {
+        } catch (EntryForbiddenException) {
         }
 
         $this->required($key, $payload);
@@ -87,7 +89,7 @@ class KeyIntegerChecker extends AbstractJsonChecker implements CheckKeyInteger
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -97,9 +99,9 @@ class KeyIntegerChecker extends AbstractJsonChecker implements CheckKeyInteger
 
         try {
             $this->checkValueInteger->withinRange($value, $range);
-        } catch (ValueTooSmallException $v) {
+        } catch (ValueTooSmallException) {
             throw ValueTooSmallException::constructForKeyInteger($key, $minValue, $value);
-        } catch (ValueTooBigException $v) {
+        } catch (ValueTooBigException) {
             throw ValueTooBigException::constructForKeyInteger($key, $maxValue, $value);
         }
 
@@ -115,7 +117,7 @@ class KeyIntegerChecker extends AbstractJsonChecker implements CheckKeyInteger
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -129,5 +131,34 @@ class KeyIntegerChecker extends AbstractJsonChecker implements CheckKeyInteger
         }
 
         return $this;
+    }
+
+    /**
+     * @throws InvalidIntegerValueException
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     */
+    public function extractRequiredInteger(string $key, array $payload): int
+    {
+        $this->required($key, $payload);
+
+        return (int)($payload[$key]);
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws InvalidIntegerValueException
+     */
+    public function extractOptionalInteger(string $key, array $payload): ?int
+    {
+        $this->optional($key, $payload);
+        $value = $payload[$key] ?? null;
+
+        if ($value === null) {
+            return null;
+        }
+
+        return (int)$value;
     }
 }

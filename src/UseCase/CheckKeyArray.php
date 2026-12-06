@@ -99,4 +99,8 @@ interface CheckKeyArray
         array $payload,
         bool $required = true
     ): self;
+
+    public function extractOptionalArray(string $key, array $payload): ?array;
+
+    public function extractRequiredArray(string $key, array $payload): array;
 }

@@ -57,12 +57,12 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
         try {
             $this->checkPropertyPresence->forbidden($key, $payload);
             return $this;
-        } catch (EntryForbiddenException $e) {
+        } catch (EntryForbiddenException) {
             // Property present, so make sure it is a string
             try {
                 $this->required($key, $payload);
                 return $this;
-            } catch (EntryEmptyException | EntryMissingException | ValueNotAStringException $e) {
+            } catch (EntryEmptyException | EntryMissingException | ValueNotAStringException) {
                 throw OptionalPropertyNotAStringException::constructForStandardMessage($key);
             }
         }
@@ -81,7 +81,7 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
                 // The property exists, so validate it as if it was required
             }
         }
@@ -97,9 +97,9 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
 
         try {
             $this->checkValueString->byteLengthRange($trim, $byteLengthRange);
-        } catch (ValueTooBigException $e) {
+        } catch (ValueTooBigException) {
             throw ValueTooBigException::constructForStringLength($key, $maximumLength, $length);
-        } catch (ValueTooSmallException $e) {
+        } catch (ValueTooSmallException) {
             throw ValueTooSmallException::constructForStringLength($key, $minimumLength, $length);
         }
 
@@ -115,7 +115,7 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
                 // Continue validation as if it was required
             }
         }
@@ -151,7 +151,7 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
                 // Property exists, validate it as if it was required
             }
         }
@@ -175,7 +175,7 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -185,7 +185,7 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
 
         try {
             $this->checkValueString->dateTimeFormat($value, $dateFormat, $required);
-        } catch (Throwable $t) {
+        } catch (Throwable) {
             throw InvalidDateValueException::constructForStandardMessage($key, $dateFormat, $value);
         }
 
@@ -201,7 +201,7 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
                 return $this;
-            } catch (EntryForbiddenException $e) {
+            } catch (EntryForbiddenException) {
             }
         }
 
@@ -211,10 +211,43 @@ class KeyStringChecker extends AbstractJsonChecker implements CheckKeyString
 
         try {
             $this->checkValueString->isEmailAddress($value, $required);
-        } catch (Throwable $t) {
+        } catch (Throwable) {
             throw KeyNotEmailException::constructForStandardMessage($key, $value);
         }
 
         return $this;
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws ValueNotAStringException
+     */
+    public function extractRequiredString(string $key, array $payload): string
+    {
+        $this->required($key, $payload);
+        return trim((string)($payload[$key]));
+    }
+
+    /**
+     * @throws OptionalPropertyNotAStringException
+     */
+    public function extractOptionalString(string $key, array $payload): ?string
+    {
+        $this->optional($key, $payload);
+
+        $value = $payload[$key] ?? null;
+
+        if ($value === null) {
+            return null;
+        }
+
+        $value = trim((string)($value));
+
+        if ($value === '') {
+            return null;
+        }
+
+        return $value;
     }
 }

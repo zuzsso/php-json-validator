@@ -50,4 +50,7 @@ interface CheckKeyFloat
      * @throws EntryMissingException
      */
     public function equalsTo(string $key, array $payload, float $compareTo, bool $required = true): self;
+
+    public function extractRequiredFloat(string $key, array $payload): float;
+    public function extractOptionalFloat(string $key, array $payload): ?float;
 }

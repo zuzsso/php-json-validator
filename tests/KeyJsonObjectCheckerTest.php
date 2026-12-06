@@ -137,4 +137,40 @@ class KeyJsonObjectCheckerTest extends CustomTestCase
         $this->sut->optional($key, $payload);
         $this->expectNotToPerformAssertions();
     }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     */
+    public function testExtractRequiredJsonObject(): void
+    {
+        $actual = $this->sut->extractRequiredJsonObject('myKey', ['myKey' => ['subKey' => 'subValue']]);
+        $this->assertSame(['subKey' => 'subValue'], $actual);
+    }
+
+
+    public static function extractOptionalJsonObjectDataProvider(): array
+    {
+        return [
+            ['myKey', ['myKey' => ['subKey' => 'subValue']], ['subKey' => 'subValue']],
+            ['myKey', ['myKey' => null], null],
+            ['myKey', [], null],
+        ];
+    }
+
+    /**
+     * @throws InvalidJsonObjectValueExceptionStructure
+     */
+    #[DataProvider('extractOptionalJsonObjectDataProvider')]
+    public function testExtractOptionalJsonObject(string $key, array $payload, ?array $expected): void
+    {
+        $actual = $this->sut->extractOptionalJsonObject($key, $payload);
+
+        if ($expected === null) {
+            $this->assertNull($actual);
+            return;
+        }
+
+        $this->assertSame($expected, $actual);
+    }
 }

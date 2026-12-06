@@ -378,4 +378,48 @@ class KeyFloatCheckerTest extends CustomTestCase
         $this->sut->equalsTo($key, $payload, $compareTo, $required);
         $this->expectNotToPerformAssertions();
     }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws ValueNotAFloatException
+     */
+    public function testExtractRequiredFloat(): void
+    {
+        $actual = $this->sut->extractRequiredFloat('myKey', ['myKey' => 1.1]);
+
+        $equals = $this->equalFloats->equalFloats($actual, 1.1, PHP_FLOAT_EPSILON);
+
+        $this->assertTrue($equals);
+    }
+
+    public static function extractOptionalFloatDataProvider(): array
+    {
+        return [
+            ['myKey', ['myKey' => null], null],
+            ['myKey', [], null],
+            ['myKey', ['myKey' => 1.2], 1.2]
+        ];
+    }
+
+    /**
+     * @throws OptionalPropertyNotAFloatException
+     */
+    #[DataProvider('extractOptionalFloatDataProvider')]
+    public function testExtractOptionalFloat(
+        string $key,
+        array $payload,
+        ?float $expected
+    ): void {
+        $actual = $this->sut->extractOptionalFloat($key, $payload);
+
+        if ($expected === null) {
+            $this->assertNull($actual);
+            return;
+        }
+
+        $equals = $this->equalFloats->equalFloats($actual, $expected, PHP_FLOAT_EPSILON);
+
+        $this->assertTrue($equals);
+    }
 }
