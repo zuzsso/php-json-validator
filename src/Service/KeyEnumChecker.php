@@ -26,8 +26,13 @@ class KeyEnumChecker extends AbstractJsonChecker implements CheckKeyEnum
     /**
      * @inheritDoc
      */
-    public function isEnum(string $key, array $payload, array $validValues, bool $required = true): self
-    {
+    public function isEnum(
+        string $key,
+        array $payload,
+        array $validValues,
+        bool $required = true,
+        bool $caseSensitive = true
+    ): self {
         if (!$required) {
             try {
                 $this->checkPropertyPresence->forbidden($key, $payload);
@@ -45,17 +50,28 @@ class KeyEnumChecker extends AbstractJsonChecker implements CheckKeyEnum
             return $this;
         }
 
-        $this->checkTags($validValues);
+        $this->checkTags($validValues, $caseSensitive);
 
         $this->checkPropertyPresence->required($key, $payload);
-
 
         if (!is_string($value)) {
             throw ValueNotAStringException::constructForStandardMessage($key);
         }
 
-        if (!in_array($value, $validValues, true)) {
-            throw ValueNotInListException::constructForList($key, $validValues, $value);
+        $deferredValidValues = $validValues;
+        $deferredValue = $value;
+
+        if (!$caseSensitive) {
+            $deferredValue = strtolower($deferredValue);
+            $deferredValidValues = array_values(array_unique($deferredValidValues, SORT_STRING | SORT_FLAG_CASE));
+
+            $deferredValidValues = array_map(static function (string $value): string {
+                return strtolower(trim($value));
+            }, $deferredValidValues);
+        }
+
+        if (!in_array($deferredValue, $deferredValidValues, true)) {
+            throw ValueNotInListException::constructForList($key, $deferredValidValues, $value);
         }
 
         return $this;
@@ -64,7 +80,7 @@ class KeyEnumChecker extends AbstractJsonChecker implements CheckKeyEnum
     /**
      * @throws JsonPayloadValidatorUnmanagedException
      */
-    private function checkTags(array $listValues): void
+    private function checkTags(array $listValues, bool $caseSensitive): void
     {
         $countOriginal = count($listValues);
 
@@ -74,7 +90,11 @@ class KeyEnumChecker extends AbstractJsonChecker implements CheckKeyEnum
             );
         }
 
-        $uniqueTags = array_values(array_unique($listValues));
+        if ($caseSensitive) {
+            $uniqueTags = array_values(array_unique($listValues));
+        } else {
+            $uniqueTags = array_values(array_unique($listValues, SORT_STRING | SORT_FLAG_CASE));
+        }
 
         $countDeduplicated = count($uniqueTags);
 
@@ -110,9 +130,13 @@ class KeyEnumChecker extends AbstractJsonChecker implements CheckKeyEnum
      * @throws EntryEmptyException
      * @throws EntryMissingException
      */
-    public function extractRequiredEnumLabel(string $key, array $payload, array $validValues): string
-    {
-        $this->isEnum($key, $payload, $validValues);
+    public function extractRequiredEnumLabel(
+        string $key,
+        array $payload,
+        array $validValues,
+        bool $caseSensitive = true
+    ): string {
+        $this->isEnum($key, $payload, $validValues, true, $caseSensitive);
 
         return $payload[$key];
     }
@@ -124,9 +148,13 @@ class KeyEnumChecker extends AbstractJsonChecker implements CheckKeyEnum
      * @throws ValueNotAStringException
      * @throws ValueNotInListException
      */
-    public function extractOptionalEnumLabel(string $key, array $payload, array $validValues): ?string
-    {
-        $this->isEnum($key, $payload, $validValues, false);
+    public function extractOptionalEnumLabel(
+        string $key,
+        array $payload,
+        array $validValues,
+        bool $caseSensitive = true
+    ): ?string {
+        $this->isEnum($key, $payload, $validValues, false, $caseSensitive);
 
         $value = $payload[$key] ?? null;
 

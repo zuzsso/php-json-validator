@@ -118,7 +118,8 @@ class KeyEnumCheckerTest extends CustomTestCase
 
         $payload = ['myKey' => "A"];
 
-        $variables = [true, false];
+        $isRequired = [true, false];
+        $isCaseSensitive = [true, false];
 
         $tagList001 = [1, 2, 3];
         $tagList002 = ["A", 3, "b", 3.33, true, false];
@@ -137,19 +138,21 @@ class KeyEnumCheckerTest extends CustomTestCase
         $tagList011 = [" a ", "b"];
         $tagList012 = ["    a     ", "b"];
 
-        foreach ($variables as $v) {
-            $variableTests[] = [$key, $payload, $tagList001, $v, $exceptionClass, $exceptionMsg001];
-            $variableTests[] = [$key, $payload, $tagList002, $v, $exceptionClass, $exceptionMsg001];
-            $variableTests[] = [$key, $payload, $tagList003, $v, $exceptionClass, $exceptionMsg001];
-            $variableTests[] = [$key, $payload, $tagList004, $v, $exceptionClass, $exceptionMsg001];
-            $variableTests[] = [$key, $payload, $tagList005, $v, $exceptionClass, $exceptionMsg001];
-            $variableTests[] = [$key, $payload, $tagList006, $v, $exceptionClass, $exceptionMsg002];
-            $variableTests[] = [$key, $payload, $tagList007, $v, $exceptionClass, $exceptionMsg003];
-            $variableTests[] = [$key, $payload, $tagList008, $v, $exceptionClass, $exceptionMsg004];
-            $variableTests[] = [$key, $payload, $tagList009, $v, $exceptionClass, $exceptionMsg005];
-            $variableTests[] = [$key, $payload, $tagList010, $v, $exceptionClass, $exceptionMsg006];
-            $variableTests[] = [$key, $payload, $tagList011, $v, $exceptionClass, $exceptionMsg007];
-            $variableTests[] = [$key, $payload, $tagList012, $v, $exceptionClass, $exceptionMsg008];
+        foreach ($isRequired as $req) {
+            foreach ($isCaseSensitive as $sens) {
+                $variableTests[] = [$key, $payload, $tagList001, $req, $sens, $exceptionClass, $exceptionMsg001];
+                $variableTests[] = [$key, $payload, $tagList002, $req, $sens, $exceptionClass, $exceptionMsg001];
+                $variableTests[] = [$key, $payload, $tagList003, $req, $sens, $exceptionClass, $exceptionMsg001];
+                $variableTests[] = [$key, $payload, $tagList004, $req, $sens, $exceptionClass, $exceptionMsg001];
+                $variableTests[] = [$key, $payload, $tagList005, $req, $sens, $exceptionClass, $exceptionMsg001];
+                $variableTests[] = [$key, $payload, $tagList006, $req, $sens, $exceptionClass, $exceptionMsg002];
+                $variableTests[] = [$key, $payload, $tagList007, $req, $sens, $exceptionClass, $exceptionMsg003];
+                $variableTests[] = [$key, $payload, $tagList008, $req, $sens, $exceptionClass, $exceptionMsg004];
+                $variableTests[] = [$key, $payload, $tagList009, $req, $sens, $exceptionClass, $exceptionMsg005];
+                $variableTests[] = [$key, $payload, $tagList010, $req, $sens, $exceptionClass, $exceptionMsg006];
+                $variableTests[] = [$key, $payload, $tagList011, $req, $sens, $exceptionClass, $exceptionMsg007];
+                $variableTests[] = [$key, $payload, $tagList012, $req, $sens, $exceptionClass, $exceptionMsg008];
+            }
         }
 
         return $variableTests;
@@ -168,12 +171,13 @@ class KeyEnumCheckerTest extends CustomTestCase
         array $payload,
         array $tagList,
         bool $required,
+        bool $caseSensitive,
         string $expectedException,
         string $expectedMessage
     ): void {
         $this->expectException($expectedException);
         $this->expectExceptionMessage($expectedMessage);
-        $this->sut->isEnum($key, $payload, $tagList, $required);
+        $this->sut->isEnum($key, $payload, $tagList, $required, $caseSensitive);
     }
 
     /**
@@ -258,5 +262,149 @@ class KeyEnumCheckerTest extends CustomTestCase
             );
 
         $this->assertSame($expectedValues, $actual);
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws JsonPayloadValidatorUnmanagedException
+     * @throws ValueNotAStringException
+     * @throws ValueNotInListException
+     */
+    public function testCaseSensitive(): void
+    {
+        $this->expectException(ValueNotInListException::class);
+        $this->expectExceptionMessage("The key 'myKey' can only be one of the following: [a | b | c], but it is 'A'");
+
+        $validValues = ['a', 'b', 'c'];
+        $payload = ['myKey' => 'A'];
+
+        $this->sut->isEnum('myKey', $payload, $validValues);
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws JsonPayloadValidatorUnmanagedException
+     * @throws ValueNotAStringException
+     * @throws ValueNotInListException
+     */
+    public function testAllowCaseSensitiveTags(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $validValues = ['a', 'A'];
+        $payload = ['myKey' => 'A'];
+
+        $this->sut->isEnum('myKey', $payload, $validValues);
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws JsonPayloadValidatorUnmanagedException
+     * @throws ValueNotAStringException
+     * @throws ValueNotInListException
+     */
+    public function testDoesNotAllowCaseSensitiveTags(): void
+    {
+        $this->expectException(JsonPayloadValidatorUnmanagedException::class);
+        $this->expectExceptionMessage("Enum not properly configured: repeated tags");
+        $validValues = ['a', 'A'];
+        $payload = ['myKey' => 'A'];
+
+        $this->sut->isEnum('myKey', $payload, $validValues, true, false);
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws JsonPayloadValidatorUnmanagedException
+     * @throws ValueNotAStringException
+     * @throws ValueNotInListException
+     */
+    public function testCaseInsensitive(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $validValues = ['a', 'b', 'c'];
+        $payload = ['myKey' => 'A'];
+
+
+        $this->sut->isEnum('myKey', $payload, $validValues, true, false);
+    }
+
+    public static function extractRequiredCaseInsensitiveDataProvider(): array
+    {
+        $validValues = ['a', 'b', 'c'];
+        $requiredKey = 'myKey';
+
+        $payload1 = ['myKey' => 'A'];
+        $payload2 = ['myKey' => 'a'];
+
+        return [
+            [$requiredKey, $validValues, $payload1, 'A'],
+            [$requiredKey, $validValues, $payload2, 'a'],
+        ];
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws JsonPayloadValidatorUnmanagedException
+     * @throws ValueNotAStringException
+     * @throws ValueNotInListException
+     */
+    #[DataProvider("extractRequiredCaseInsensitiveDataProvider")]
+    public function testExtractsRequiredCaseInsensitive(
+        string $requiredKey,
+        array $validValues,
+        array $payload,
+        string $expectedValue
+    ): void {
+        $this->sut->isEnum($requiredKey, $payload, $validValues, true, false);
+        $actual = $this->sut->extractRequiredEnumLabel($requiredKey, $payload, $validValues, false);
+
+        $this->assertSame($expectedValue, $actual);
+    }
+
+
+    public static function extractOptionalCaseInsensitiveDataProvider(): array
+    {
+        $key = 'myKey';
+        $validValues = ['a', 'b', 'c'];
+        $payload1 = [];
+        $payload2 = ['myKey' => 'A'];
+        $payload3 = ['myKey' => 'a'];
+        return [
+            [$key, $validValues, $payload1, null],
+            [$key, $validValues, $payload2, 'A'],
+            [$key, $validValues, $payload3, 'a'],
+        ];
+    }
+
+    /**
+     * @throws EntryEmptyException
+     * @throws EntryMissingException
+     * @throws JsonPayloadValidatorUnmanagedException
+     * @throws ValueNotAStringException
+     * @throws ValueNotInListException
+     */
+    #[DataProvider("extractOptionalCaseInsensitiveDataProvider")]
+    public function testExtractOptionalCaseInsensitive(
+        string $optionalKey,
+        array $validValues,
+        array $payload,
+        ?string $expectedValue
+    ): void {
+        $this->sut->isEnum($optionalKey, $payload, $validValues, false, false);
+
+        $actual = $this->sut->extractOptionalEnumLabel($optionalKey, $payload, $validValues, false);
+
+        if ($expectedValue === null) {
+            $this->assertNull($actual);
+        } else {
+            $this->assertSame($expectedValue, $actual);
+        }
     }
 }
